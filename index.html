@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SquareUp</title>
+<style>
+:root{--bg:#fff;--fg:#1c1c1e;--card:#f3f5f8;--line:#d5dae1;--blue:#1a73e8;--ok:#22a559;--bad:#d93025;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16181c;--fg:#eceff3;--card:#22262c;--line:#3a3f47;--blue:#6ea8fe;--ok:#4cc38a;--bad:#ff7b72;color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;line-height:1.5}
+main{max-width:600px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+h1,h2{margin:0 0 8px}
+h2{font-size:1.1rem}
+input,select,button{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);width:100%;box-sizing:border-box;margin-top:8px}
+button,.pay{background:var(--blue);color:#fff;border:0;font-weight:600}
+.pay{display:inline-block;padding:6px 12px;border-radius:8px;text-decoration:none;margin-top:6px}
+.small{width:auto;padding:4px 10px;margin:0;font-size:.85rem}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chk{display:inline-flex;align-items:center;gap:6px;margin:6px 12px 0 0}
+.chk input{width:auto;margin:0}
+ul{padding-left:0;list-style:none;margin:0}
+li{padding:8px 0;border-bottom:1px solid var(--line)}
+li:last-child{border:0}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.note{font-size:.85rem;opacity:.8}
+</style>
+</head>
+<body>
+<main>
+<h1>SquareUp</h1>
+
+<div id="setup" class="card">
+  <h2>1. How many people are in the group?</h2>
+  <input id="count" type="number" min="2" max="12" value="4">
+  <button id="makeNames">Next</button>
+  <div id="nameBox" hidden>
+    <p>Enter everyone's name.</p>
+    <div id="nameFields"></div>
+    <button id="startGroup">Start</button>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <div class="card">
+    <h2>2. Add an expense</h2>
+    <input id="what" type="text" placeholder="What was it for? (optional)">
+    <div class="row">
+      <select id="payer"></select>
+      <input id="amount" type="number" min="0" step="0.01" placeholder="Amount spent in ₹">
+    </div>
+    <p class="note">Who shares this expense? (everyone is selected by default)</p>
+    <div id="sharers"></div>
+    <button id="addExpense">Add expense</button>
+  </div>
+
+  <div class="card">
+    <h2>Expenses</h2>
+    <ul id="expenseList"></ul>
+  </div>
+
+  <div class="card">
+    <h2>Balances</h2>
+    <ul id="balanceList"></ul>
+  </div>
+
+  <div class="card">
+    <h2>3. Who pays whom</h2>
+    <p class="note">Pay by UPI opens your payment app with the amount filled in. Choose the person there.</p>
+    <ul id="paymentList"></ul>
+  </div>
+
+  <button id="startOver">Start over</button>
+</div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let people = [];
+let expenses = [];
+
+function esc(text) {
+  return text.replace(/[&<>"']/g, c =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+const rupees = paise => "₹" + (paise / 100).toFixed(2);
+
+$("makeNames").onclick = () => {
+  const count = Math.round(+$("count").value);
+  if (!(count >= 2 && count <= 12)) {
+    alert("Enter a group size from 2 to 12.");
+    return;
+  }
+  let html = "";
+  for (let i = 0; i < count; i++) {
+    html += `<input class="pname" placeholder="Person ${i + 1} name">`;
+  }
+  $("nameFields").innerHTML = html;
+  $("nameBox").hidden = false;
+};
+
+$("startGroup").onclick = () => {
+  people = [];
+  document.querySelectorAll(".pname").forEach((input, i) => {
+    people.push({ name: input.value.trim() || "Person " + (i + 1) });
+  });
+  expenses = [];
+  $("setup").hidden = true;
+  $("app").hidden = false;
+  buildExpenseForm();
+  render();
+};
+
+function buildExpenseForm() {
+  $("payer").innerHTML = people
+    .map((p, i) => `<option value="${i}">${esc(p.name)} paid</option>`).join("");
+  $("sharers").innerHTML = people
+    .map((p, i) => `<label class="chk"><input type="checkbox" value="${i}" checked> ${esc(p.name)}</label>`)
+    .join("");
+}
+
+$("addExpense").onclick = () => {
+  const amount = parseFloat($("amount").value);
+  const sharers = [...document.querySelectorAll("#sharers input:checked")].map(box => +box.value);
+
+  if (isNaN(amount) || amount < 0) {
+    alert("Enter the amount spent (0 or more).");
+    return;
+  }
+  if (sharers.length === 0) {
+    alert("Pick at least one person who shares this expense.");
+    return;
+  }
+
+  expenses.push({
+    what: $("what").value.trim() || "Expense",
+    payer: +$("payer").value,
+    paise: Math.round(amount * 100),
+    sharers: sharers
+  });
+
+  $("what").value = "";
+  $("amount").value = "";
+  document.querySelectorAll("#sharers input").forEach(box => box.checked = true);
+  render();
+};
+
+$("expenseList").onclick = event => {
+  const index = event.target.dataset.remove;
+  if (index === undefined) return;
+  expenses.splice(+index, 1);
+  render();
+};
+
+$("startOver").onclick = () => {
+  $("app").hidden = true;
+  $("setup").hidden = false;
+  $("nameBox").hidden = true;
+};
+
+function findBalances() {
+  const net = people.map(() => 0);
+  for (const expense of expenses) {
+    net[expense.payer] += expense.paise;
+    const base = Math.floor(expense.paise / expense.sharers.length);
+    let leftover = expense.paise - base * expense.sharers.length;
+    for (const person of expense.sharers) {
+      net[person] -= base;
+      if (leftover > 0) {
+        net[person] -= 1;
+        leftover--;
+      }
+    }
+  }
+  return net;
+}
+
+function findPayments(net) {
+  const debtors = [];
+  const creditors = [];
+  net.forEach((amount, i) => {
+    if (amount < 0) debtors.push({ person: i, left: -amount });
+    if (amount > 0) creditors.push({ person: i, left: amount });
+  });
+
+  const payments = [];
+  while (debtors.length > 0 && creditors.length > 0) {
+    debtors.sort((a, b) => b.left - a.left);
+    creditors.sort((a, b) => b.left - a.left);
+    const debtor = debtors[0];
+    const creditor = creditors[0];
+    const amount = Math.min(debtor.left, creditor.left);
+    payments.push({ from: debtor.person, to: creditor.person, paise: amount });
+    debtor.left -= amount;
+    creditor.left -= amount;
+    if (debtor.left === 0) debtors.shift();
+    if (creditor.left === 0) creditors.shift();
+  }
+  return payments;
+}
+
+function upiLink(payment) {
+  return "upi://pay?am=" + (payment.paise / 100).toFixed(2) + "&cu=INR&tn=" + encodeURIComponent("SquareUp settlement");
+}
+
+function render() {
+  if (expenses.length === 0) {
+    $("expenseList").innerHTML = "<li class='note'>No expenses yet.</li>";
+  } else {
+    $("expenseList").innerHTML = expenses.map((e, i) => {
+      const who = e.sharers.length === people.length
+        ? "everyone"
+        : e.sharers.map(p => esc(people[p].name)).join(", ");
+      return `<li><strong>${esc(e.what)}</strong>: ${esc(people[e.payer].name)} paid ${rupees(e.paise)}, shared by ${who}
+        <button class="small" data-remove="${i}">Remove</button></li>`;
+    }).join("");
+  }
+
+  const net = findBalances();
+  $("balanceList").innerHTML = net.map((amount, i) => {
+    const name = esc(people[i].name);
+    if (amount > 0) return `<li>${name} <span class="ok">gets ${rupees(amount)}</span></li>`;
+    if (amount < 0) return `<li>${name} <span class="bad">owes ${rupees(-amount)}</span></li>`;
+    return `<li>${name} is settled</li>`;
+  }).join("");
+
+  const payments = findPayments(net);
+  if (expenses.length === 0) {
+    $("paymentList").innerHTML = "<li class='note'>Add an expense to see who pays whom.</li>";
+  } else if (payments.length === 0) {
+    $("paymentList").innerHTML = "<li class='ok'>Everyone is settled. No payments needed.</li>";
+  } else {
+    $("paymentList").innerHTML = payments.map(pay => {
+      const receiver = people[pay.to];
+      return `<li><strong>${esc(people[pay.from].name)}</strong> pays <strong>${esc(receiver.name)}</strong> ${rupees(pay.paise)}
+        <div><a class="pay" href="${upiLink(pay)}" target="_blank" rel="noopener">Pay by UPI</a></div></li>`;
+    }).join("");
+  }
+}
+</script>
+</body>
+</html>
