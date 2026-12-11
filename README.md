@@ -1,7 +1,7 @@
-squareup 
-this is a symbol website. 
-this is symboly using and don't login anything .
-and you will get this website and you will add your group number and you will add their name and you will give the spend money of the your friends and you will get the who give who. 
-this is the symbol method to give the money. 
-and you will also using upi link to simply to pay.
-and all problem is stoped.
+# SquareUp
+
+i am do this project squareup . i am very happy and i will very thinking about group money split . when we go out with friend or group people one man give money and after that who give how much is big confuse and big tension in mind . so i am think i will make one website and it will split money very easy .
+what is squareup doing . it is a website for group money split and expense . no login no account nothing . you open website and give group number and add your name and give who spend how much money . then you will get who give to whom and how much money . it is very simple method to give money .
+how paise and upi link is . when we do point number in computer sometimes small small mistake coming . i am do calculation in paise so exact amount coming and no mistake coming . also i am give upi link to simply pay . when click upi link it will go to upi app in mobile and pay fast . but mobile and upi app having own rules so sometimes app and bank checking and we have to confirm inside upi app only . also all data staying in browser only not going anywhere and working in mobile browser also .
+why i make this . i am a boy who like to make thing and always thinking many thing in head . today i am doing this project and it is working in github pages also . maybe next time i will make more thing or maybe another project i don't know . this squareup is my group money splitter and i am happy it working .
+this website is free only no money pay for use . many people doing some hard thing and getting trouble . when we go tour and buy ice cream or anything , we just press and type money there . each person paying one by one we just type type and put there .
