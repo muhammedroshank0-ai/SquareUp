@@ -1,7 +1,24 @@
 # SquareUp
 
-i am do this project squareup . i am very happy and i will very thinking about group money split . when we go out with friend or group people one man give money and after that who give how much is big confuse and big tension in mind . so i am think i will make one website and it will split money very easy .
-what is squareup doing . it is a website for group money split and expense . no login no account nothing . you open website and give group number and add your name and give who spend how much money . then you will get who give to whom and how much money . it is very simple method to give money .
-how paise and upi link is . when we do point number in computer sometimes small small mistake coming . i am do calculation in paise so exact amount coming and no mistake coming . also i am give upi link to simply pay . when click upi link it will go to upi app in mobile and pay fast . but mobile and upi app having own rules so sometimes app and bank checking and we have to confirm inside upi app only . also all data staying in browser only not going anywhere and working in mobile browser also .
-why i make this . i am a boy who like to make thing and always thinking many thing in head . today i am doing this project and it is working in github pages also . maybe next time i will make more thing or maybe another project i don't know . this squareup is my group money splitter and i am happy it working .
-this website is free only no money pay for use . many people doing some hard thing and getting trouble . when we go tour and buy ice cream or anything , we just press and type money there . each person paying one by one we just type type and put there .
+SquareUp is a web app for group expense splitting. It is completely free to use with no hidden charges. You don't need to sign up or create any accounts to get started.
+How It Works
+When you are on a trip or hanging out with friends, you can simply open the site, add group members, and log expenses as they happen. For example, if someone pays for ice cream or other costs, just enter the amount and who paid.
+
+Key Features
+Accurate Calculation:It calculates expenses in paise to avoid rounding errors.
+Easy Settling:It shows simple balances and provides UPI deep links for quick payments.
+- **Pr# SquareUp
+
+SquareUp is a web app for group expense splitting. It is completely free to use with no hidden charges. You don't need to sign up or create any accounts to get started.
+
+How It Works
+When you are on a trip or hanging out with friends, you can simply open the site, add group members, and log expenses as they happen. For example, if someone pays for ice cream or other costs, just enter the amount and who paid.
+
+Key Features
+Accurate Calculation:It calculates expenses in paise to avoid rounding errors.
+Easy Settling:It shows simple balances and provides UPI deep links for quick payments.
+Privacy First:All data stays in your browser.
+
+Feel free to use this directly.ivacy First:All data stays in your browser.
+
+Feel free to use this directly.
